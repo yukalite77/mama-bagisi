@@ -7,84 +7,123 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    /* Tüpün içindeki sıvı/mama dalgalanma efekti */
-    @keyframes wave {
-      0% { transform: translateY(0) scaleY(1); }
-      50% { transform: translateY(-2px) scaleY(1.05); }
-      100% { transform: translateY(0) scaleY(1); }
+    /* Mobil ve Masaüstü Duyarlı Arka Plan */
+    body {
+      background-image: url('arkaplan-mobil.jpg');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
     }
-    .wave-fill {
-      animation: wave 3s ease-in-out infinite;
+    @media (min-width: 768px) {
+      body {
+        background-image: url('arkaplan.jpg');
+        background-position: center center;
+        background-attachment: fixed;
+      }
+    }
+
+    /* Kuru Mama Taneleri Dokusu (Tüp İçi Doluluk) */
+    .mama-dolgu {
+      background-color: #d97706;
+      background-image: 
+        radial-gradient(circle at 25% 30%, #f59e0b 3px, transparent 4px),
+        radial-gradient(circle at 75% 65%, #92400e 3.5px, transparent 4.5px),
+        radial-gradient(circle at 50% 20%, #b45309 3px, transparent 4px),
+        radial-gradient(circle at 20% 75%, #78350f 3px, transparent 4px),
+        radial-gradient(circle at 80% 25%, #fbbf24 2.5px, transparent 3.5px),
+        linear-gradient(90deg, #b45309 0%, #d97706 50%, #f59e0b 100%);
+      background-size: 22px 22px, 26px 26px, 20px 20px, 24px 24px, 18px 18px, 100% 100%;
+      box-shadow: inset 0 -4px 8px rgba(69, 26, 3, 0.55), inset 0 3px 6px rgba(254, 243, 199, 0.35);
+    }
+
+    /* Cam Tüp Parlama Efekti */
+    .cam-yansima {
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 45%, rgba(0,0,0,0.2) 100%);
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col items-center p-4 bg-cover bg-center bg-fixed" style="background-image: url('arkaplan.jpg');">
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col items-center p-4">
 
-  <!-- ANA KULLANICI KARTI -->
-  <div id="user-view" class="max-w-md w-full bg-slate-900/90 backdrop-blur-md rounded-3xl shadow-2xl p-6 mt-28 border border-emerald-500/20 relative overflow-hidden">
+  <!-- ANA KULLANICI KARTI (Mobilde üst logoların görünmesi için mt-24 boşluk bırakıldı) -->
+  <div id="user-view" class="max-w-md w-full bg-slate-900/90 backdrop-blur-md rounded-3xl shadow-2xl p-6 mt-24 md:mt-8 border border-emerald-500/25 relative overflow-hidden">
     
     <!-- Üst Dekoratif Işık -->
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-1 bg-emerald-500 blur-sm rounded-full"></div>
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-44 h-1 bg-gradient-to-r from-emerald-400 via-amber-400 to-emerald-400 blur-sm rounded-full"></div>
 
     <div class="text-center mb-5">
-      <!-- GİZLİ TETİKLEYİCİ: Bu rozete 5 kere tıklayınca admin paneli açılır -->
-      <button id="secret-trigger" class="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider border border-emerald-500/20 transition cursor-default select-none">
+      <!-- GİZLİ TETİKLEYİCİ: 5 kere tıklayınca yönetici girişi açılır -->
+      <button id="secret-trigger" type="button" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider border border-emerald-500/30 transition cursor-default select-none">
         🐾 Kalite Topluluğu
       </button>
-      <h1 class="text-2xl font-black mt-3 text-white tracking-tight">1 Anket = 100g Mama 🐕🐈</h1>
-      <p class="text-xs text-slate-400 mt-1.5 px-2">Üniversite memnuniyet anketini doldur, tamamlandı ekran görüntüsünü yükle; anında 100 gr mama bağışla!</p>
+      <h1 class="text-2xl font-black mt-3 text-white tracking-tight">1 Anket = 100 gr Mama 🐕🐈</h1>
+      <p class="text-xs text-slate-300 mt-2 leading-relaxed px-1">
+        Üniversite memnuniyet anketini tamamladıktan sonra ekran görüntünüzü sisteme yükleyiniz; adınıza sokaktaki canlara <strong class="text-amber-400">100 gr mama</strong> bağışlayalım.
+      </p>
     </div>
 
-    <!-- YATAY MAMA TÜPÜ (MAMA SAYACI) -->
-    <div class="bg-slate-950/80 border border-slate-700/50 rounded-2xl p-4 mb-6 shadow-inner">
-      <div class="flex justify-between items-center text-xs text-slate-400 font-bold mb-2">
-        <span>🐾 Toplam Mama Bağışı</span>
-        <span id="hedef-yuzde" class="text-emerald-400">0%</span>
+    <!-- YATAY ŞEFFAF MAMA TÜPÜ -->
+    <div class="bg-slate-950/85 border border-slate-700/70 rounded-2xl p-4 mb-6 shadow-inner">
+      <div class="flex justify-between items-center text-xs font-bold mb-2">
+        <span class="text-amber-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-bowl-food text-amber-400"></i> Güncel Mama Haznesi
+        </span>
+        <span id="hedef-yuzde" class="text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">%0</span>
       </div>
       
-      <!-- Tüp Tasarımı -->
-      <div class="relative w-full h-9 bg-slate-900 rounded-full border border-emerald-500/30 overflow-hidden p-1 shadow-lg flex items-center">
-        <!-- Tüp İçindeki Doluluk Sıvısı -->
-        <div id="tup-doluluk" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full wave-fill transition-all duration-1000 flex items-center justify-end px-3" style="width: 5%;">
-          <span id="tup-gram" class="text-[11px] font-black text-slate-950 whitespace-nowrap bg-white/80 px-2 py-0.5 rounded-full shadow-sm">0 gr</span>
+      <!-- Cam Tüp Gövdesi -->
+      <div class="relative w-full h-11 bg-slate-900/90 rounded-full border-2 border-slate-600/80 overflow-hidden p-1 shadow-xl flex items-center">
+        <!-- Tüp İçi Kuru Mama Doluluğu -->
+        <div id="tup-doluluk" class="h-full mama-dolgu rounded-full transition-all duration-1000 flex items-center justify-end pr-2 relative" style="width: 14%;">
+          <span id="tup-gram" class="text-[11px] font-black text-slate-950 whitespace-nowrap bg-amber-100/95 px-2.5 py-0.5 rounded-full shadow-md border border-amber-300">
+            0 gr
+          </span>
         </div>
-        <!-- Tüp Üzerindeki Pati İkonu ve Parlama -->
-        <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none opacity-80">
-          <i class="fa-solid fa-bone text-white/40 text-sm"></i>
+
+        <!-- Tüp Üzeri Cam Yansıma ve Ölçek Çizgileri -->
+        <div class="absolute inset-0 cam-yansima pointer-events-none rounded-full flex justify-evenly items-center px-6">
+          <span class="h-3 w-[1px] bg-white/15"></span>
+          <span class="h-4 w-[1px] bg-white/20"></span>
+          <span class="h-3 w-[1px] bg-white/15"></span>
+          <span class="h-4 w-[1px] bg-white/20"></span>
+          <span class="h-3 w-[1px] bg-white/15"></span>
         </div>
       </div>
 
-      <div class="flex justify-between items-center mt-2 text-[11px] text-slate-400 px-1">
-        <span>Katılım: <strong id="katilim-sayi" class="text-emerald-400 text-xs">0</strong> anket</span>
-        <span>Hedef: <strong>50 kg</strong> (500 anket)</span>
+      <div class="flex justify-between items-center mt-2.5 text-[11px] text-slate-400 px-1">
+        <span>Onaylanan Katılım: <strong id="katilim-sayi" class="text-white text-xs">0</strong> kişi</span>
+        <span>Kampanya Hedefi: <strong class="text-amber-400">50 kg</strong></span>
       </div>
     </div>
 
     <!-- Adım 1: Anket Linki -->
     <div class="mb-5">
-      <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">1. ADIM: ANKETİ DOLDUR</label>
-      <a href=https://bkys.yalova.edu.tr/anket/editAnketYeniCevap?id=1264771597 target="_blank" class="block w-full text-center bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 px-4 rounded-xl transition shadow-lg shadow-emerald-950/40 text-sm">
-        Memnuniyet Anketine Git <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-xs"></i>
+      <label class="block text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-2">
+        1. Adım: Memnuniyet Anketini Doldurunuz
+      </label>
+      <a href=https://bkys.yalova.edu.tr/anket/editAnketYeniCevap?id=1264771597 target="_blank" class="block w-full text-center bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 px-4 rounded-xl transition shadow-lg shadow-emerald-950/50 text-sm">
+        Memnuniyet Anketine Git <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-xs"></i>
       </a>
     </div>
 
     <!-- Adım 2: SS Yükleme -->
-    <form id="ss-form" class="space-y-4">
+    <form id="ss-form" class="space-y-3.5">
       <div>
-        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">2. ADIM: EKRAN GÖRÜNTÜSÜNÜ YÜKLE</label>
-        <input type="text" id="ogrenci-not" placeholder="Ad Soyad veya Rumuz (İsteğe bağlı)" class="w-full bg-slate-950/70 border border-slate-800 text-slate-100 px-4 py-2.5 text-sm rounded-xl focus:outline-none focus:border-emerald-500/70 transition">
+        <label class="block text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-2">
+          2. Adım: Tamamlandı Ekran Görüntüsünü Yükleyiniz
+        </label>
+        <input type="text" id="ogrenci-not" placeholder="Adınız Soyadınız veya Rumuzunuz (İsteğe bağlı)" class="w-full bg-slate-950/80 border border-slate-700/80 text-slate-100 placeholder-slate-500 px-4 py-2.5 text-xs rounded-xl focus:outline-none focus:border-amber-400/70 transition">
       </div>
       
-      <div class="border-2 border-dashed border-slate-700 hover:border-emerald-500/50 bg-slate-950/40 rounded-xl p-4 text-center transition cursor-pointer" onclick="document.getElementById('ss-input').click()">
+      <div class="border-2 border-dashed border-slate-600/80 hover:border-amber-400/70 bg-slate-950/50 rounded-xl p-4 text-center transition cursor-pointer" onclick="document.getElementById('ss-input').click()">
         <input type="file" id="ss-input" accept="image/*" class="hidden" required>
-        <p id="dosya-adi" class="text-xs text-slate-400 flex flex-col items-center gap-1">
-          <i class="fa-solid fa-cloud-arrow-up text-emerald-400 text-xl mb-1"></i>
-          <span>Ekran görüntüsü seçmek için dokun</span>
+        <p id="dosya-adi" class="text-xs text-slate-300 flex flex-col items-center gap-1.5">
+          <i class="fa-solid fa-image text-amber-400 text-xl"></i>
+          <span>Anketi doldurduğunuza dair ekran görüntüsünü seçiniz</span>
         </p>
       </div>
 
-      <button type="submit" id="gonder-btn" class="w-full bg-slate-100 hover:bg-white text-slate-950 font-bold py-3 px-4 rounded-xl transition shadow-md text-sm">
-        Gönder ve 100 gr Mama Ekle 🐾
+      <button type="submit" id="gonder-btn" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold py-3 px-4 rounded-xl transition shadow-lg shadow-amber-950/40 text-sm">
+        Ekran Görüntüsünü Gönder (+100 gr Mama) 🐾
       </button>
     </form>
 
@@ -92,24 +131,24 @@
   </div>
 
   <!-- GİZLİ YÖNETİCİ GİRİŞ KUTUSU -->
-  <div id="login-box" class="max-w-md w-full bg-slate-900 border border-slate-700 p-5 rounded-2xl shadow-2xl mt-4 hidden">
+  <div id="login-box" class="max-w-md w-full bg-slate-900/95 backdrop-blur border border-slate-700 p-5 rounded-2xl shadow-2xl mt-4 hidden">
     <div class="flex justify-between items-center mb-3">
-      <h2 class="text-sm font-bold text-white"><i class="fa-solid fa-lock text-emerald-400 mr-1"></i> Yönetici Girişi</h2>
-      <button id="close-login-btn" class="text-slate-500 hover:text-slate-300 text-xs">Kapat ✕</button>
+      <h2 class="text-sm font-bold text-white"><i class="fa-solid fa-lock text-amber-400 mr-1.5"></i> Kalite Topluluğu Yönetim Girişi</h2>
+      <button id="close-login-btn" class="text-slate-400 hover:text-white text-xs">Kapat ✕</button>
     </div>
-    <input type="email" id="email" placeholder="Admin E-posta" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-lg mb-2 text-xs text-slate-100">
+    <input type="email" id="email" placeholder="Yönetici E-posta Adresi" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-lg mb-2 text-xs text-slate-100">
     <input type="password" id="password" placeholder="Şifre" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-lg mb-3 text-xs text-slate-100">
-    <button id="login-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-lg text-xs font-bold transition">Giriş Yap</button>
+    <button id="login-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-lg text-xs font-bold transition">Panele Giriş Yap</button>
   </div>
 
   <!-- YÖNETİCİ DENETİM PANELİ -->
-  <div id="admin-panel" class="max-w-4xl w-full mt-6 hidden">
-    <div class="flex justify-between items-center bg-slate-900/95 backdrop-blur border border-slate-700/60 p-4 rounded-2xl shadow-xl mb-4">
+  <div id="admin-panel" class="max-w-4xl w-full mt-6 mb-10 hidden">
+    <div class="flex justify-between items-center bg-slate-900/95 backdrop-blur border border-slate-700/70 p-4 rounded-2xl shadow-xl mb-4">
       <div>
-        <h2 class="text-sm font-bold text-white"><i class="fa-solid fa-shield-cat text-emerald-400 mr-1.5"></i> Yüklenen SS Denetim Paneli (<span id="toplam-ss-sayi">0</span>)</h2>
-        <p class="text-[11px] text-slate-400">Tüm gönderiler anında sayaca eklenir. Şüpheli/sahte olanları aşağıdan iptal edebilirsin.</p>
+        <h2 class="text-sm font-bold text-white"><i class="fa-solid fa-shield-cat text-amber-400 mr-1.5"></i> Yüklenen Ekran Görüntüleri (<span id="toplam-ss-sayi">0</span>)</h2>
+        <p class="text-[11px] text-slate-400">Katılımlar anında mama haznesine eklenir. Geçersiz veya hatalı görselleri buradan silebilirsiniz.</p>
       </div>
-      <button id="logout-btn" class="bg-red-950/50 hover:bg-red-900 text-red-400 border border-red-800/40 px-3 py-1.5 rounded-lg text-xs font-bold transition">Güvenli Çıkış</button>
+      <button id="logout-btn" class="bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-800/50 px-3 py-1.5 rounded-lg text-xs font-bold transition">Çıkış Yap</button>
     </div>
     <div id="liste" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
   </div>
@@ -134,9 +173,9 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const HEDEF_ANKET = 500; // 500 anket = 50 kg
+    const HEDEF_ANKET = 500; // 500 katılım = 50 kg mama
 
-    // Canlı Sayaç Dinleyicisi (Yüklenen tüm geçerli anketleri anında sayar)
+    // Canlı Sayaç Dinleyicisi
     const katilimlarQuery = query(collection(db, "katilimlar"));
     onSnapshot(katilimlarQuery, (snapshot) => {
       const sayi = snapshot.size;
@@ -144,21 +183,22 @@
       const yuzde = Math.min(Math.round((sayi / HEDEF_ANKET) * 100), 100);
 
       document.getElementById("katilim-sayi").innerText = sayi;
-      document.getElementById("hedef-yuzde").innerText = `${yuzde}%`;
+      document.getElementById("hedef-yuzde").innerText = `%${yuzde}`;
       
+      // Rozetin tüp içinde taşmaması için minimum %16 genişlik
       const tupDoluluk = document.getElementById("tup-doluluk");
-      tupDoluluk.style.width = `${Math.max(yuzde, 6)}%`;
+      tupDoluluk.style.width = `${Math.max(yuzde, 16)}%`;
       
       document.getElementById("tup-gram").innerText = toplamGram >= 1000 
-        ? `${(toplamGram / 1000).toFixed(1)} kg 🐾` 
-        : `${toplamGram} gr 🐾`;
+        ? `${(toplamGram / 1000).toFixed(1)} kg` 
+        : `${toplamGram} gr`;
     });
 
     // Dosya seçimi
     const ssInput = document.getElementById("ss-input");
     ssInput.addEventListener("change", (e) => {
       if (e.target.files[0]) {
-        document.getElementById("dosya-adi").innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span class="text-white">${e.target.files[0].name}</span>`;
+        document.getElementById("dosya-adi").innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i> <span class="text-white font-medium">${e.target.files[0].name}</span>`;
       }
     });
 
@@ -184,7 +224,7 @@
       });
     }
 
-    // Form Gönderimi (Gönderildiği an doğrudan veritabanına eklenir, sayaç anında artar)
+    // Form Gönderimi
     document.getElementById("ss-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("gonder-btn");
@@ -193,30 +233,30 @@
       if (!file) return;
 
       btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin mr-1"></i> Gönderiliyor...`;
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin mr-1.5"></i> Yükleniyor...`;
 
       try {
         const base64Img = await resmiSikistir(file);
         await addDoc(collection(db, "katilimlar"), {
-          not: document.getElementById("ogrenci-not").value || "Anonim",
+          not: document.getElementById("ogrenci-not").value || "Anonim Katılımcı",
           gorsel: base64Img,
           tarih: serverTimestamp()
         });
 
-        mesaj.className = "mt-3 text-center text-xs font-semibold text-emerald-400 block bg-emerald-500/10 border border-emerald-500/20 py-2 rounded-xl";
-        mesaj.innerHTML = `<i class="fa-solid fa-circle-check"></i> Harikasın! Görselin yüklendi ve 100 gr mama sayaca eklendi! 🐾`;
+        mesaj.className = "mt-3 text-center text-xs font-semibold text-emerald-300 block bg-emerald-500/15 border border-emerald-500/30 py-2.5 px-3 rounded-xl";
+        mesaj.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Katılımınız için teşekkür ederiz! 100 gr mama hazneye eklendi. 🐾`;
         document.getElementById("ss-form").reset();
-        document.getElementById("dosya-adi").innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-emerald-400 text-xl mb-1"></i> <span>Ekran görüntüsü seçmek için dokun</span>`;
+        document.getElementById("dosya-adi").innerHTML = `<i class="fa-solid fa-image text-amber-400 text-xl"></i> <span>Anketi doldurduğunuza dair ekran görüntüsünü seçiniz</span>`;
       } catch (err) {
-        mesaj.className = "mt-3 text-center text-xs font-semibold text-red-400 block bg-red-500/10 border border-red-500/20 py-2 rounded-xl";
-        mesaj.innerText = "Bir hata oluştu, lütfen tekrar dene.";
+        mesaj.className = "mt-3 text-center text-xs font-semibold text-red-300 block bg-red-500/15 border border-red-500/30 py-2.5 px-3 rounded-xl";
+        mesaj.innerText = "Yükleme sırasında bir hata oluştu, lütfen tekrar deneyiniz.";
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `Gönder ve 100 gr Mama Ekle 🐾`;
+        btn.innerHTML = `Ekran Görüntüsünü Gönder (+100 gr Mama) 🐾`;
       }
     });
 
-    // GİZLİ TETİKLEYİCİ (5 kere tıklayınca admin paneli açılır)
+    // Gizli Yönetici Tetikleyici (5 tıklama)
     let tiklamaSayisi = 0;
     document.getElementById("secret-trigger").onclick = () => {
       tiklamaSayisi++;
@@ -236,12 +276,12 @@
 
     document.getElementById("login-btn").onclick = () => {
       signInWithEmailAndPassword(auth, document.getElementById("email").value, document.getElementById("password").value)
-        .catch(() => alert("Hatalı e-posta veya şifre!"));
+        .catch(() => alert("Hatalı e-posta adresi veya şifre!"));
     };
 
     document.getElementById("logout-btn").onclick = () => signOut(auth);
 
-    // Oturum Durumu Kontrolü
+    // Oturum Kontrolü
     onAuthStateChanged(auth, (user) => {
       if (user) {
         document.getElementById("login-box").classList.add("hidden");
@@ -252,7 +292,7 @@
       }
     });
 
-    // Yönetici Görüntüleme ve İptal Paneli
+    // Yönetici Görsel Listesi ve İptal İşlemi
     function adminGorselleriGetir() {
       const q = query(collection(db, "katilimlar"));
       onSnapshot(q, (snapshot) => {
@@ -261,29 +301,29 @@
         liste.innerHTML = "";
 
         if (snapshot.empty) {
-          liste.innerHTML = `<p class="text-xs text-slate-500 col-span-full text-center py-6 bg-slate-900 border border-slate-800 rounded-xl">Yüklenen herhangi bir görsel bulunmuyor.</p>`;
+          liste.innerHTML = `<p class="text-xs text-slate-400 col-span-full text-center py-6 bg-slate-900/90 border border-slate-800 rounded-xl">Henüz yüklenmiş bir ekran görüntüsü bulunmuyor.</p>`;
           return;
         }
 
         snapshot.forEach((belge) => {
           const data = belge.data();
           const kart = document.createElement("div");
-          kart.className = "bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between";
+          kart.className = "bg-slate-900/95 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between shadow-lg";
           kart.innerHTML = `
             <div>
               <div class="flex justify-between items-center mb-2">
-                <span class="text-xs font-bold text-emerald-400">👤 ${data.not}</span>
-                <span class="text-[10px] text-slate-500">Mama: +100g</span>
+                <span class="text-xs font-bold text-amber-400">👤 ${data.not}</span>
+                <span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded-full">+100 gr</span>
               </div>
               <img src="${data.gorsel}" class="w-full h-60 object-contain bg-slate-950 rounded-xl mb-3 border border-slate-800">
             </div>
-            <button class="iptal-btn w-full bg-red-950/60 hover:bg-red-900 text-red-400 border border-red-800/40 py-2 rounded-xl text-xs font-bold transition">
-              <i class="fa-solid fa-trash-can mr-1"></i> Geçersiz Say / İptal Et
+            <button class="iptal-btn w-full bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-800/50 py-2 rounded-xl text-xs font-bold transition">
+              <i class="fa-solid fa-trash-can mr-1"></i> Geçersiz Say ve Sil (-100 gr)
             </button>
           `;
 
           kart.querySelector(".iptal-btn").onclick = async () => {
-            if (confirm(`"${data.not}" adlı kullanıcının görselini silmek ve -100g düşürmek istediğine emin misin?`)) {
+            if (confirm(`"${data.not}" adlı katılımcının görselini silmek ve hazneden 100 gr düşürmek istediğinize emin misiniz?`)) {
               await deleteDoc(doc(db, "katilimlar", belge.id));
             }
           };
