@@ -44,7 +44,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col items-center p-4">
 
-  <!-- ANA KULLANICI KARTI (Mobilde üst logoların görünmesi için mt-24 boşluk bırakıldı) -->
+  <!-- ANA KULLANICI KARTI -->
   <div id="user-view" class="max-w-md w-full bg-slate-900/90 backdrop-blur-md rounded-3xl shadow-2xl p-6 mt-24 md:mt-8 border border-emerald-500/25 relative overflow-hidden">
     
     <!-- Üst Dekoratif Işık -->
@@ -73,7 +73,7 @@
       <!-- Cam Tüp Gövdesi -->
       <div class="relative w-full h-11 bg-slate-900/90 rounded-full border-2 border-slate-600/80 overflow-hidden p-1 shadow-xl flex items-center">
         <!-- Tüp İçi Kuru Mama Doluluğu -->
-        <div id="tup-doluluk" class="h-full mama-dolgu rounded-full transition-all duration-1000 flex items-center justify-end pr-2 relative" style="width: 14%;">
+        <div id="tup-doluluk" class="h-full mama-dolgu rounded-full transition-all duration-1000 flex items-center justify-end pr-2 relative" style="width: 16%;">
           <span id="tup-gram" class="text-[11px] font-black text-slate-950 whitespace-nowrap bg-amber-100/95 px-2.5 py-0.5 rounded-full shadow-md border border-amber-300">
             0 gr
           </span>
@@ -89,8 +89,7 @@
         </div>
       </div>
 
-      <div class="flex justify-between items-center mt-2.5 text-[11px] text-slate-400 px-1">
-        <span>Onaylanan Katılım: <strong id="katilim-sayi" class="text-white text-xs">0</strong> kişi</span>
+      <div class="flex justify-end items-center mt-2 text-[11px] text-slate-400 px-1">
         <span>Kampanya Hedefi: <strong class="text-amber-400">50 kg</strong></span>
       </div>
     </div>
@@ -100,7 +99,7 @@
       <label class="block text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-2">
         1. Adım: Memnuniyet Anketini Doldurunuz
       </label>
-      <a href=https://bkys.yalova.edu.tr/anket/editAnketYeniCevap?id=1264771597 target="_blank" class="block w-full text-center bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 px-4 rounded-xl transition shadow-lg shadow-emerald-950/50 text-sm">
+      <a href="https://bkys.yalova.edu.tr/anket/editAnketYeniCevap?id=1264771597" target="_blank" class="block w-full text-center bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 px-4 rounded-xl transition shadow-lg shadow-emerald-950/50 text-sm">
         Memnuniyet Anketine Git <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-xs"></i>
       </a>
     </div>
@@ -158,16 +157,15 @@
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { getFirestore, collection, addDoc, query, onSnapshot, doc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-    // KENDİ FIREBASE CONFIG BİLGİLERİNİ BURAYA YAPIŞTIR
     const firebaseConfig = {
-  apiKey: "AIzaSyChE2Heqq9xxHqBv4aoJaUjCziV8DXuXgk",
-  authDomain: "yalova-mama-sayaci.firebaseapp.com",
-  projectId: "yalova-mama-sayaci",
-  storageBucket: "yalova-mama-sayaci.firebasestorage.app",
-  messagingSenderId: "880291470220",
-  appId: "1:880291470220:web:087c7e7b1f64d12f99d4a9",
-  measurementId: "G-QDWQ6NLPBS"
-};
+      apiKey: "AIzaSyChE2Heqq9xxHqBv4aoJaUjCziV8DXuXgk",
+      authDomain: "yalova-mama-sayaci.firebaseapp.com",
+      projectId: "yalova-mama-sayaci",
+      storageBucket: "yalova-mama-sayaci.firebasestorage.app",
+      messagingSenderId: "880291470220",
+      appId: "1:880291470220:web:087c7e7b1f64d12f99d4a9",
+      measurementId: "G-QDWQ6NLPBS"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -182,10 +180,8 @@
       const toplamGram = sayi * 100;
       const yuzde = Math.min(Math.round((sayi / HEDEF_ANKET) * 100), 100);
 
-      document.getElementById("katilim-sayi").innerText = sayi;
       document.getElementById("hedef-yuzde").innerText = `%${yuzde}`;
       
-      // Rozetin tüp içinde taşmaması için minimum %16 genişlik
       const tupDoluluk = document.getElementById("tup-doluluk");
       tupDoluluk.style.width = `${Math.max(yuzde, 16)}%`;
       
