@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalite Topluluğu | Anket Doldur, Mama Bağışla</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col items-center p-4">
+
+  <!-- ANA KULLANICI EKRANI -->
+  <div id="user-view" class="max-w-md w-full bg-white rounded-2xl shadow-lg p-6 mt-4 border border-slate-100">
+    <div class="text-center mb-6">
+      <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">Kalite Topluluğu</span>
+      <h1 class="text-2xl font-extrabold mt-3 text-slate-900">1 Anket = 100 gr Mama 🐾</h1>
+      <p class="text-sm text-slate-500 mt-2">Üniversite memnuniyet anketini doldur, tamamlandı ekranının görüntüsünü yükle; senin adına sokaktaki canlara 100 gr mama bağışlayalım!</p>
+    </div>
+
+    <!-- Canlı Sayaç -->
+    <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl p-5 text-white text-center shadow-md mb-6">
+      <p class="text-xs uppercase tracking-wider opacity-90">Toplam Bağışlanacak Mama</p>
+      <div class="text-4xl font-black my-1" id="mama-sayaci">0 gr</div>
+      <p class="text-xs opacity-90"><span id="anket-sayaci">0</span> onaylı anket katılımı</p>
+    </div>
+
+    <!-- Adım 1: Anket Linki -->
+    <div class="mb-6">
+      <label class="block text-xs font-bold text-slate-400 uppercase mb-2">1. Adım: Anketi Doldur</label>
+      <a href="BURAYA_ANKET_LINKI_GELECEK" target="_blank" class="block w-full text-center bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 px-4 rounded-xl transition">
+        Memnuniyet Anketine Git ↗
+      </a>
+    </div>
+
+    <!-- Adım 2: SS Yükleme -->
+    <form id="ss-form" class="space-y-4">
+      <label class="block text-xs font-bold text-slate-400 uppercase">2. Adım: Ekran Görüntüsünü Yükle</label>
+      
+      <input type="text" id="ogrenci-not" placeholder="İsteğe bağlı: Ad Soyad veya Rumuz" class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+      
+      <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-emerald-500 transition cursor-pointer" onclick="document.getElementById('ss-input').click()">
+        <input type="file" id="ss-input" accept="image/*" class="hidden" required>
+        <p id="dosya-adi" class="text-sm text-slate-500">📸 Ekran görüntüsü seçmek için dokun</p>
+      </div>
+
+      <button type="submit" id="gonder-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-sm">
+        Gönder ve 100 gr Mama Ekle
+      </button>
+    </form>
+
+    <div id="durum-mesaji" class="mt-4 text-center text-sm font-medium hidden"></div>
+
+    <!-- Alt Kısım: Admin Tetikleyici -->
+    <div class="mt-8 pt-4 border-t border-slate-100 text-center">
+      <button id="toggle-admin-btn" class="text-xs text-slate-400 hover:text-slate-600 transition">
+        🔒 Ekip / Yönetici Girişi
+      </button>
+    </div>
+  </div>
+
+  <!-- DAHİLİ YÖNETİCİ GİRİŞ KUTUSU (Gizli başlar) -->
+  <div id="login-box" class="max-w-md w-full bg-white p-6 rounded-2xl shadow-lg mt-4 border border-slate-200 hidden">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-lg font-bold">Ekip Onay Paneli Girişi</h2>
+      <button id="close-login-btn" class="text-xs text-slate-400 hover:text-slate-700">Kapat ✕</button>
+    </div>
+    <input type="email" id="email" placeholder="Admin E-posta" class="w-full border border-slate-200 p-2.5 rounded-xl mb-3 text-sm">
+    <input type="password" id="password" placeholder="Şifre" class="w-full border border-slate-200 p-2.5 rounded-xl mb-4 text-sm">
+    <button id="login-btn" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-sm font-bold">Giriş Yap</button>
+  </div>
+
+  <!-- DAHİLİ YÖNETİM PANELİ (Giriş yapılınca aynı sayfada açılır) -->
+  <div id="admin-panel" class="max-w-4xl w-full mt-6 hidden">
+    <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-md mb-4 border border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Onay Bekleyen SS'ler (<span id="bekleyen-sayi">0</span>)</h2>
+        <p class="text-xs text-slate-500">Onayladığın her görsel sayaca +100 gr ekler.</p>
+      </div>
+      <button id="logout-btn" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-100">Çıkış Yap</button>
+    </div>
+    <div id="liste" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, where, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // KENDİ FIREBASE CONFIG BİLGİLERİNİ BURAYA YAPIŞTIR
+    const firebaseConfig = {
+  apiKey: "AIzaSyChE2Heqq9xxHqBv4aoJaUjCziV8DXuXgk",
+  authDomain: "yalova-mama-sayaci.firebaseapp.com",
+  projectId: "yalova-mama-sayaci",
+  storageBucket: "yalova-mama-sayaci.firebasestorage.app",
+  messagingSenderId: "880291470220",
+  appId: "1:880291470220:web:087c7e7b1f64d12f99d4a9",
+  measurementId: "G-QDWQ6NLPBS"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Canlı Sayaç Dinleyicisi
+    const onayliQuery = query(collection(db, "katilimlar"), where("durum", "==", "onayli"));
+    onSnapshot(onayliQuery, (snapshot) => {
+      const sayi = snapshot.size;
+      const toplamGram = sayi * 100;
+      document.getElementById("anket-sayaci").innerText = sayi;
+      document.getElementById("mama-sayaci").innerText = toplamGram >= 1000 
+        ? `${(toplamGram / 1000).toFixed(1)} kg` 
+        : `${toplamGram} gr`;
+    });
+
+    // Dosya seçimi
+    const ssInput = document.getElementById("ss-input");
+    ssInput.addEventListener("change", (e) => {
+      if (e.target.files[0]) {
+        document.getElementById("dosya-adi").innerText = "✅ Seçildi: " + e.target.files[0].name;
+      }
+    });
+
+    // Görsel Sıkıştırma
+    function resmiSikistir(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const MAX_WIDTH = 550;
+            const scale = MAX_WIDTH / img.width;
+            canvas.width = MAX_WIDTH;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.6));
+          };
+        };
+      });
+    }
+
+    // Form Gönderimi
+    document.getElementById("ss-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("gonder-btn");
+      const mesaj = document.getElementById("durum-mesaji");
+      const file = ssInput.files[0];
+      if (!file) return;
+
+      btn.disabled = true;
+      btn.innerText = "Yükleniyor...";
+
+      try {
+        const base64Img = await resmiSikistir(file);
+        await addDoc(collection(db, "katilimlar"), {
+          not: document.getElementById("ogrenci-not").value || "Anonim",
+          gorsel: base64Img,
+          durum: "bekliyor",
+          tarih: serverTimestamp()
+        });
+
+        mesaj.className = "mt-4 text-center text-sm font-semibold text-emerald-600 block";
+        mesaj.innerText = "Harikasın! Görselin ulaştı, ekip onayladıktan sonra sayaca eklenecek. 🐾";
+        document.getElementById("ss-form").reset();
+        document.getElementById("dosya-adi").innerText = "📸 Ekran görüntüsü seçmek için dokun";
+      } catch (err) {
+        mesaj.className = "mt-4 text-center text-sm font-semibold text-red-600 block";
+        mesaj.innerText = "Bir hata oluştu, lütfen tekrar dene.";
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Gönder ve 100 gr Mama Ekle";
+      }
+    });
+
+    // Admin Giriş Kutusu Aç/Kapat
+    const loginBox = document.getElementById("login-box");
+    const adminPanel = document.getElementById("admin-panel");
+
+    document.getElementById("toggle-admin-btn").onclick = () => {
+      if (auth.currentUser) {
+        adminPanel.scrollIntoView({ behavior: "smooth" });
+      } else {
+        loginBox.classList.toggle("hidden");
+        loginBox.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+
+    document.getElementById("close-login-btn").onclick = () => loginBox.classList.add("hidden");
+
+    document.getElementById("login-btn").onclick = () => {
+      signInWithEmailAndPassword(auth, document.getElementById("email").value, document.getElementById("password").value)
+        .catch(() => alert("Hatalı e-posta veya şifre!"));
+    };
+
+    document.getElementById("logout-btn").onclick = () => signOut(auth);
+
+    // Oturum Durumu Kontrolü
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginBox.classList.add("hidden");
+        adminPanel.classList.remove("hidden");
+        bekleyenleriGetir();
+      } else {
+        adminPanel.classList.add("hidden");
+      }
+    });
+
+    // Bekleyen Görselleri Listeleme
+    function bekleyenleriGetir() {
+      const q = query(collection(db, "katilimlar"), where("durum", "==", "bekliyor"));
+      onSnapshot(q, (snapshot) => {
+        const liste = document.getElementById("liste");
+        document.getElementById("bekleyen-sayi").innerText = snapshot.size;
+        liste.innerHTML = "";
+
+        if (snapshot.empty) {
+          liste.innerHTML = `<p class="text-sm text-slate-400 col-span-full text-center py-6 bg-white rounded-xl">Şu an onay bekleyen görsel yok.</p>`;
+          return;
+        }
+
+        snapshot.forEach((belge) => {
+          const data = belge.data();
+          const kart = document.createElement("div");
+          kart.className = "bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between";
+          kart.innerHTML = `
+            <div>
+              <p class="text-xs font-bold text-slate-500 mb-2">Gönderen: ${data.not}</p>
+              <img src="${data.gorsel}" class="w-full h-64 object-contain bg-slate-100 rounded-xl mb-3 border">
+            </div>
+            <div class="flex gap-2">
+              <button class="onay-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-bold">Onayla (+100g)</button>
+              <button class="red-btn bg-red-100 hover:bg-red-200 text-red-600 px-3 py-2 rounded-xl text-xs font-bold">Sil</button>
+            </div>
+          `;
+
+          kart.querySelector(".onay-btn").onclick = () => updateDoc(doc(db, "katilimlar", belge.id), { durum: "onayli" });
+          kart.querySelector(".red-btn").onclick = () => deleteDoc(doc(db, "katilimlar", belge.id));
+          liste.appendChild(kart);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
