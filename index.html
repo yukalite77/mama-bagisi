@@ -22,7 +22,7 @@
       }
     }
 
-    /* Kuru Mama Taneleri Dokusu (Tüp İçi Doluluk) */
+    /* Kuru Mama Taneleri Dokusu */
     .mama-dolgu {
       background-color: #d97706;
       background-image: 
@@ -52,8 +52,8 @@
 
     <div class="text-center mb-5">
       <!-- GİZLİ TETİKLEYİCİ: 5 kere tıklayınca yönetici girişi açılır -->
-      <button id="secret-trigger" type="button" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider border border-emerald-500/30 transition cursor-default select-none">
-        🐾 Kalite Topluluğu
+      <button id="secret-trigger" type="button" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold px-4 py-1.5 rounded-full uppercase tracking-wider border border-emerald-500/30 transition cursor-default select-none">
+        🐾 Yalova Üniversitesi Kalite Topluluğu
       </button>
       <h1 class="text-2xl font-black mt-3 text-white tracking-tight">1 Anket = 100 gr Mama 🐕🐈</h1>
       <p class="text-xs text-slate-300 mt-2 leading-relaxed px-1">
@@ -72,14 +72,12 @@
       
       <!-- Cam Tüp Gövdesi -->
       <div class="relative w-full h-11 bg-slate-900/90 rounded-full border-2 border-slate-600/80 overflow-hidden p-1 shadow-xl flex items-center">
-        <!-- Tüp İçi Kuru Mama Doluluğu -->
         <div id="tup-doluluk" class="h-full mama-dolgu rounded-full transition-all duration-1000 flex items-center justify-end pr-2 relative" style="width: 16%;">
           <span id="tup-gram" class="text-[11px] font-black text-slate-950 whitespace-nowrap bg-amber-100/95 px-2.5 py-0.5 rounded-full shadow-md border border-amber-300">
             0 gr
           </span>
         </div>
 
-        <!-- Tüp Üzeri Cam Yansıma ve Ölçek Çizgileri -->
         <div class="absolute inset-0 cam-yansima pointer-events-none rounded-full flex justify-evenly items-center px-6">
           <span class="h-3 w-[1px] bg-white/15"></span>
           <span class="h-4 w-[1px] bg-white/20"></span>
@@ -145,7 +143,7 @@
     <div class="flex justify-between items-center bg-slate-900/95 backdrop-blur border border-slate-700/70 p-4 rounded-2xl shadow-xl mb-4">
       <div>
         <h2 class="text-sm font-bold text-white"><i class="fa-solid fa-shield-cat text-amber-400 mr-1.5"></i> Yüklenen Ekran Görüntüleri (<span id="toplam-ss-sayi">0</span>)</h2>
-        <p class="text-[11px] text-slate-400">Katılımlar anında mama haznesine eklenir. Geçersiz veya hatalı görselleri buradan silebilirsiniz.</p>
+        <p class="text-[11px] text-slate-400">Tüm ekran görüntülerini buradan denetleyebilir, geçersiz veya hatalı yüklemeleri silebilirsiniz.</p>
       </div>
       <button id="logout-btn" class="bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-800/50 px-3 py-1.5 rounded-lg text-xs font-bold transition">Çıkış Yap</button>
     </div>
@@ -155,7 +153,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, query, orderBy, where, getDocs, onSnapshot, getCountFromServer, doc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyChE2Heqq9xxHqBv4aoJaUjCziV8DXuXgk",
@@ -173,22 +171,25 @@
 
     const HEDEF_ANKET = 500; // 500 katılım = 50 kg mama
 
-    // Canlı Sayaç Dinleyicisi
-    const katilimlarQuery = query(collection(db, "katilimlar"));
-    onSnapshot(katilimlarQuery, (snapshot) => {
-      const sayi = snapshot.size;
-      const toplamGram = sayi * 100;
-      const yuzde = Math.min(Math.round((sayi / HEDEF_ANKET) * 100), 100);
+    // Kota Dostu Sayaç
+    async function sayaciGuncelle() {
+      try {
+        const snapshot = await getCountFromServer(collection(db, "katilimlar"));
+        const sayi = snapshot.data().count;
+        const toplamGram = sayi * 100;
+        const yuzde = Math.min(Math.round((sayi / HEDEF_ANKET) * 100), 100);
 
-      document.getElementById("hedef-yuzde").innerText = `%${yuzde}`;
-      
-      const tupDoluluk = document.getElementById("tup-doluluk");
-      tupDoluluk.style.width = `${Math.max(yuzde, 16)}%`;
-      
-      document.getElementById("tup-gram").innerText = toplamGram >= 1000 
-        ? `${(toplamGram / 1000).toFixed(1)} kg` 
-        : `${toplamGram} gr`;
-    });
+        document.getElementById("hedef-yuzde").innerText = `%${yuzde}`;
+        const tupDoluluk = document.getElementById("tup-doluluk");
+        tupDoluluk.style.width = `${Math.max(yuzde, 16)}%`;
+        document.getElementById("tup-gram").innerText = toplamGram >= 1000 
+          ? `${(toplamGram / 1000).toFixed(1)} kg` 
+          : `${toplamGram} gr`;
+      } catch (e) {
+        console.error("Sayaç güncellenemedi:", e);
+      }
+    }
+    sayaciGuncelle();
 
     // Dosya seçimi
     const ssInput = document.getElementById("ss-input");
@@ -197,6 +198,18 @@
         document.getElementById("dosya-adi").innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i> <span class="text-white font-medium">${e.target.files[0].name}</span>`;
       }
     });
+
+    // Hata toleranslı görsel parmak izi (Tarayıcı desteklemezse yüklemeyi engellemez)
+    async function gorselHashHesapla(file) {
+      try {
+        if (!window.crypto || !window.crypto.subtle) return null;
+        const buffer = await file.arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+      } catch (e) {
+        return null;
+      }
+    }
 
     // Görsel Sıkıştırma (Base64)
     function resmiSikistir(file) {
@@ -223,6 +236,7 @@
     // Form Gönderimi
     document.getElementById("ss-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const btn = document.getElementById("gonder-btn");
       const mesaj = document.getElementById("durum-mesaji");
       const file = ssInput.files[0];
@@ -232,12 +246,34 @@
       btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin mr-1.5"></i> Yükleniyor...`;
 
       try {
+        // Aynı görsel kontrolü (Hata oluşursa veya izin yoksa yüklemeyi durdurmadan devam eder)
+        const gorselHash = await gorselHashHesapla(file);
+        if (gorselHash) {
+          try {
+            const ayniKayitQuery = query(collection(db, "katilimlar"), where("hash", "==", gorselHash));
+            const ayniKayitSnap = await getDocs(ayniKayitQuery);
+            if (!ayniKayitSnap.empty) {
+              mesaj.className = "mt-3 text-center text-xs font-semibold text-amber-300 block bg-amber-500/15 border border-amber-500/30 py-2.5 px-3 rounded-xl";
+              mesaj.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Bu ekran görüntüsü daha önce sisteme yüklenmiş.`;
+              btn.disabled = false;
+              btn.innerHTML = `Ekran Görüntüsünü Gönder (+100 gr Mama) 🐾`;
+              return;
+            }
+          } catch (checkErr) {
+            // Sorgu izni kısıtlıysa öğrencinin yüklemesini engelleme, devam et
+          }
+        }
+
         const base64Img = await resmiSikistir(file);
+        
         await addDoc(collection(db, "katilimlar"), {
           not: document.getElementById("ogrenci-not").value || "Anonim Katılımcı",
           gorsel: base64Img,
+          hash: gorselHash || "",
           tarih: serverTimestamp()
         });
+
+        await sayaciGuncelle();
 
         mesaj.className = "mt-3 text-center text-xs font-semibold text-emerald-300 block bg-emerald-500/15 border border-emerald-500/30 py-2.5 px-3 rounded-xl";
         mesaj.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Katılımınız için teşekkür ederiz! 100 gr mama hazneye eklendi. 🐾`;
@@ -301,7 +337,7 @@
       });
     }
 
-    // Yönetici Görsel Listesi ve İptal İşlemi (En yeniden en eskiye sıralı)
+    // Yönetici Görsel Listesi ve İptal İşlemi
     function adminGorselleriGetir() {
       const q = query(collection(db, "katilimlar"), orderBy("tarih", "desc"));
       onSnapshot(q, (snapshot) => {
@@ -340,6 +376,7 @@
           kart.querySelector(".iptal-btn").onclick = async () => {
             if (confirm(`"${data.not}" (${zamanBilgisi}) adlı katılımcının görselini silmek ve hazneden 100 gr düşürmek istediğinize emin misiniz?`)) {
               await deleteDoc(doc(db, "katilimlar", belge.id));
+              await sayaciGuncelle();
             }
           };
           liste.appendChild(kart);
